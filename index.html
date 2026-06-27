@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BrewVerse Cafe — A luxury coffee experience. Every cup tells a story. Book a table, explore our artisan menu, and discover the art of coffee." />
+  <meta name="keywords" content="cafe, coffee, luxury, artisan, BrewVerse, espresso, specialty coffee" />
+  <meta name="author" content="BrewVerse Cafe" />
+  <meta property="og:title" content="BrewVerse Cafe — Every Cup Tells A Story" />
+  <meta property="og:description" content="A premium artisan coffee experience in the heart of the city." />
+  <meta property="og:type" content="website" />
+  <title>BrewVerse Cafe — Every Cup Tells A Story</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <!-- AOS Animation -->
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ======= CUSTOM CURSOR ======= -->
+  <div class="custom-cursor" id="cursor"></div>
+  <div class="custom-cursor-dot" id="cursorDot"></div>
+
+  <!-- ======= LOADING SCREEN ======= -->
+  <div id="loadingScreen">
+    <div class="loader-content">
+      <div class="loader-logo">
+        <i class="fa-solid fa-mug-hot loader-icon"></i>
+        <span>BrewVerse</span>
+      </div>
+      <div class="loader-bar"><div class="loader-progress" id="loaderProgress"></div></div>
+      <p class="loader-text">Brewing something special...</p>
+    </div>
+  </div>
+
+  <!-- ======= SCROLL PROGRESS BAR ======= -->
+  <div id="scrollProgress"></div>
+
+  <!-- ======= TOAST CONTAINER ======= -->
+  <div id="toastContainer" class="position-fixed bottom-0 end-0 p-3" style="z-index:9999"></div>
+
+  <!-- ======= NAVBAR ======= -->
+  <nav class="navbar navbar-expand-lg fixed-top" id="mainNavbar">
+    <div class="container">
+      <a class="navbar-brand" href="#hero">
+        <i class="fa-solid fa-mug-hot me-2"></i>BrewVerse
+      </a>
+      <div class="d-flex align-items-center gap-3 order-lg-last">
+        <!-- Search -->
+        <button class="nav-icon-btn" id="searchToggle" title="Search menu" aria-label="Search menu">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+        <!-- Wishlist -->
+        <button class="nav-icon-btn position-relative" id="wishlistToggle" title="Wishlist" aria-label="Wishlist">
+          <i class="fa-regular fa-heart"></i>
+          <span class="badge-count" id="wishlistCount">0</span>
+        </button>
+        <!-- Cart -->
+        <button class="nav-icon-btn position-relative" id="cartToggle" title="Cart" aria-label="Cart">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span class="badge-count" id="cartCount">0</span>
+        </button>
+        <!-- Dark/Light Mode -->
+        <button class="nav-icon-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle dark/light mode">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav mx-auto gap-1">
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#menu">Menu</a></li>
+          <li class="nav-item"><a class="nav-link" href="#bestsellers">Best Sellers</a></li>
+          <li class="nav-item"><a class="nav-link" href="#gallery">Gallery</a></li>
+          <li class="nav-item"><a class="nav-link" href="#reviews">Reviews</a></li>
+          <li class="nav-item"><a class="nav-link" href="#reservation">Reserve</a></li>
+          <li class="nav-item"><a class="nav-link" href="#team">Team</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ======= SEARCH OVERLAY ======= -->
+  <div id="searchOverlay">
+    <div class="search-inner">
+      <button id="searchClose" aria-label="Close search"><i class="fa-solid fa-xmark"></i></button>
+      <h3 class="search-title">Search the Menu</h3>
+      <input type="text" id="searchInput" placeholder="e.g. Espresso, Latte, Croissant..." autocomplete="off" />
+      <div id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- ======= CART SIDEBAR ======= -->
+  <div id="cartSidebar">
+    <div class="cart-header">
+      <h4><i class="fa-solid fa-bag-shopping me-2"></i>Your Order</h4>
+      <button id="cartClose" aria-label="Close cart"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="cart-footer">
+      <div class="cart-total">
+        <span>Total</span>
+        <span id="cartTotal">$0.00</span>
+      </div>
+      <button class="btn-gold w-100 ripple" onclick="checkoutCart()">Proceed to Checkout</button>
+    </div>
+  </div>
+  <div id="cartOverlay"></div>
+
+  <!-- ======= WISHLIST SIDEBAR ======= -->
+  <div id="wishlistSidebar">
+    <div class="cart-header">
+      <h4><i class="fa-regular fa-heart me-2"></i>Wishlist</h4>
+      <button id="wishlistClose" aria-label="Close wishlist"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="wishlistItems" class="cart-items"></div>
+  </div>
+
+  <!-- ====================================================
+       SECTION 1: HERO
+  ===================================================== -->
+  <section id="hero">
+    <div class="hero-bg">
+      <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1920&q=85" alt="Barista pouring latte art" class="hero-bg-img" />
+      <div class="hero-overlay"></div>
+    </div>
+    <!-- Floating steam particles -->
+    <div class="steam-container" aria-hidden="true">
+      <div class="steam s1"></div>
+      <div class="steam s2"></div>
+      <div class="steam s3"></div>
+      <div class="steam s4"></div>
+      <div class="steam s5"></div>
+    </div>
+    <div class="hero-content container text-center">
+      <div class="hero-logo" data-aos="fade-down" data-aos-duration="800">
+        <i class="fa-solid fa-mug-hot"></i>
+        <span>BrewVerse Cafe</span>
+      </div>
+      <h1 class="hero-headline" data-aos="fade-up" data-aos-delay="200" data-aos-duration="1000">
+        Every Cup<br /><em>Tells A Story.</em>
+      </h1>
+      <p class="hero-sub" data-aos="fade-up" data-aos-delay="400" data-aos-duration="800">
+        Artisan roasts. Soulful ambience. A ritual worth savouring.
+      </p>
+      <!-- Typing animation taglines -->
+      <p class="hero-typing" data-aos="fade-up" data-aos-delay="500">
+        We brew&nbsp;<span id="typingText"></span><span class="typing-cursor">|</span>
+      </p>
+      <div class="hero-cta" data-aos="fade-up" data-aos-delay="600" data-aos-duration="800">
+        <a href="#menu" class="btn-gold ripple">
+          <i class="fa-solid fa-utensils me-2"></i>Explore Menu
+        </a>
+        <a href="#reservation" class="btn-outline-cream ripple">
+          <i class="fa-regular fa-calendar me-2"></i>Book a Table
+        </a>
+      </div>
+    </div>
+    <a href="#about" class="hero-scroll" aria-label="Scroll down">
+      <i class="fa-solid fa-chevron-down"></i>
+    </a>
+  </section>
+
+  <!-- ====================================================
+       SECTION 2: ABOUT US
+  ===================================================== -->
+  <section id="about" class="section-cream">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6" data-aos="fade-right" data-aos-duration="800">
+          <div class="about-img-stack">
+            <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=700&q=80" alt="Warm cafe interior" class="about-img-main" />
+            <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?w=400&q=80" alt="Barista at work" class="about-img-float" />
+            <div class="about-badge">
+              <span class="badge-number">12+</span>
+              <span class="badge-label">Years of<br/>Craft</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6" data-aos="fade-left" data-aos-duration="800" data-aos-delay="100">
+          <p class="section-eyebrow">Our Story</p>
+          <h2 class="section-heading">Where Passion<br/>Meets the <em>Perfect Pour</em></h2>
+          <p class="section-body">BrewVerse was born in 2012 from a simple obsession: the pursuit of the perfect cup. We source single-origin beans from sustainable farms across Ethiopia, Colombia, and Guatemala, and roast every batch in-house to honour the grower's craft.</p>
+          <p class="section-body">Our team of certified Q-graders and trained baristas treat every order as a small performance — precise, deliberate, and made with genuine care.</p>
+
+          <div class="row g-4 mt-2">
+            <div class="col-sm-6" data-aos="fade-up" data-aos-delay="150">
+              <div class="about-pillar">
+                <i class="fa-solid fa-seedling"></i>
+                <div>
+                  <h5>Our Mission</h5>
+                  <p>To make exceptional coffee accessible without sacrificing integrity — sourced ethically, roasted honestly, served beautifully.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6" data-aos="fade-up" data-aos-delay="200">
+              <div class="about-pillar">
+                <i class="fa-solid fa-eye"></i>
+                <div>
+                  <h5>Our Vision</h5>
+                  <p>To be the city's most trusted third place — where community, creativity, and coffee converge every single day.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6" data-aos="fade-up" data-aos-delay="250">
+              <div class="about-pillar">
+                <i class="fa-solid fa-award"></i>
+                <div>
+                  <h5>Our Experience</h5>
+                  <p>Over a decade of training, competition wins, and the kind of hard-won knowledge that only comes from brewing millions of cups.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6" data-aos="fade-up" data-aos-delay="300">
+              <div class="about-pillar">
+                <i class="fa-solid fa-heart"></i>
+                <div>
+                  <h5>Why Choose Us</h5>
+                  <p>Freshly roasted daily, compostable packaging, zero-waste kitchen, and a team that knows your name after your second visit.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="row g-4 mt-5">
+        <div class="col-6 col-md-3" data-aos="zoom-in" data-aos-delay="0">
+          <div class="stat-card">
+            <span class="stat-num" data-count="48000">0</span><span class="stat-num">+</span>
+            <p>Cups Served Monthly</p>
+          </div>
+        </div>
+        <div class="col-6 col-md-3" data-aos="zoom-in" data-aos-delay="80">
+          <div class="stat-card">
+            <span class="stat-num" data-count="18">0</span>
+            <p>Origin Countries</p>
+          </div>
+        </div>
+        <div class="col-6 col-md-3" data-aos="zoom-in" data-aos-delay="160">
+          <div class="stat-card">
+            <span class="stat-num" data-count="97">0</span><span class="stat-num">%</span>
+            <p>Guest Satisfaction</p>
+          </div>
+        </div>
+        <div class="col-6 col-md-3" data-aos="zoom-in" data-aos-delay="240">
+          <div class="stat-card">
+            <span class="stat-num" data-count="12">0</span>
+            <p>Industry Awards</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gold divider -->
+  <div class="gold-divider" aria-hidden="true"><div class="gd-line"></div><i class="fa-solid fa-mug-hot gd-icon"></i><div class="gd-line"></div></div>
+
+  <!-- ====================================================
+       SECTION 3: FEATURED MENU
+  ===================================================== -->
+  <section id="menu" class="section-dark">
+    <div class="container">
+      <div class="section-header text-center" data-aos="fade-up">
+        <p class="section-eyebrow">Artisan Selection</p>
+        <h2 class="section-heading">Our <em>Craft Menu</em></h2>
+        <p class="section-sub">Explore every corner of our kitchen — from single-origin espressos to handcrafted desserts.</p>
+      </div>
+
+      <!-- Search bar inside menu section -->
+      <div class="menu-search-bar" data-aos="fade-up" data-aos-delay="100">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="menuSearchInput" placeholder="Search menu items..." autocomplete="off" />
+      </div>
+
+      <!-- Category Filters -->
+      <div class="menu-filters" id="menuFilters" data-aos="fade-up" data-aos-delay="150">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="hot-coffee"><i class="fa-solid fa-mug-hot me-1"></i>Hot Coffee</button>
+        <button class="filter-btn" data-filter="cold-coffee"><i class="fa-solid fa-glass-water me-1"></i>Cold Coffee</button>
+        <button class="filter-btn" data-filter="tea"><i class="fa-solid fa-leaf me-1"></i>Tea</button>
+        <button class="filter-btn" data-filter="milkshakes"><i class="fa-solid fa-blender me-1"></i>Milkshakes</button>
+        <button class="filter-btn" data-filter="desserts"><i class="fa-solid fa-cake-candles me-1"></i>Desserts</button>
+        <button class="filter-btn" data-filter="snacks"><i class="fa-solid fa-bread-slice me-1"></i>Snacks</button>
+      </div>
+
+      <!-- Menu Grid -->
+      <div class="menu-grid" id="menuGrid">
+        <!-- Items injected by JS -->
+      </div>
+
+      <div id="noResults" class="text-center py-5 d-none">
+        <i class="fa-solid fa-mug-hot" style="font-size:3rem;color:var(--gold);opacity:.4"></i>
+        <p class="mt-3 text-muted">No items found. Try a different search.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gold divider -->
+  <div class="gold-divider" aria-hidden="true"><div class="gd-line"></div><i class="fa-solid fa-star gd-icon"></i><div class="gd-line"></div></div>
+
+  <!-- ====================================================
+       SECTION 4: BEST SELLERS
+  ===================================================== -->
+  <section id="bestsellers" class="section-cream">
+    <div class="container">
+      <div class="section-header text-center" data-aos="fade-up">
+        <p class="section-eyebrow">Community Favourites</p>
+        <h2 class="section-heading">Our <em>Best Sellers</em></h2>
+      </div>
+      <div class="row g-4 mt-2">
+        <!-- Card 1 -->
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="0">
+          <div class="bestseller-card">
+            <div class="bs-badge">★ #1 Pick</div>
+            <img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?w=600&q=80" alt="Signature Latte" />
+            <div class="bs-body">
+              <h4>Signature Rose Latte</h4>
+              <p>Ethiopian single-origin espresso, steamed oat milk, and house-made rose syrup — finished with edible petals.</p>
+              <div class="bs-meta">
+                <span class="bs-price">$7.50</span>
+                <div class="star-row">★★★★★ <small>(412)</small></div>
+              </div>
+              <button class="btn-gold ripple mt-3 w-100" onclick="addToCart('Signature Rose Latte',7.50)">
+                <i class="fa-solid fa-bag-shopping me-2"></i>Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- Card 2 -->
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+          <div class="bestseller-card featured">
+            <div class="bs-badge gold">★ Chef's Choice</div>
+            <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&q=80" alt="Cold Brew" />
+            <div class="bs-body">
+              <h4>Midnight Cold Brew</h4>
+              <p>24-hour slow-steeped dark roast, topped with salted caramel cream and a sprinkle of cocoa nibs.</p>
+              <div class="bs-meta">
+                <span class="bs-price">$8.00</span>
+                <div class="star-row">★★★★★ <small>(589)</small></div>
+              </div>
+              <button class="btn-gold ripple mt-3 w-100" onclick="addToCart('Midnight Cold Brew',8.00)">
+                <i class="fa-solid fa-bag-shopping me-2"></i>Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- Card 3 -->
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+          <div class="bestseller-card">
+            <div class="bs-badge">★ Weekend Special</div>
+            <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=600&q=80" alt="Dessert" />
+            <div class="bs-body">
+              <h4>Velvet Tiramisu</h4>
+              <p>Classic Italian layers of mascarpone cream, espresso-soaked ladyfingers, dusted generously with Valrhona cocoa.</p>
+              <div class="bs-meta">
+                <span class="bs-price">$9.50</span>
+                <div class="star-row">★★★★★ <small>(278)</small></div>
+              </div>
+              <button class="btn-gold ripple mt-3 w-100" onclick="addToCart('Velvet Tiramisu',9.50)">
+                <i class="fa-solid fa-bag-shopping me-2"></i>Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gold divider -->
+  <div class="gold-divider" aria-hidden="true"><div class="gd-line"></div><i class="fa-solid fa-camera gd-icon"></i><div class="gd-line"></div></div>
+
+  <!-- ====================================================
+       SECTION 5: GALLERY
+  ===================================================== -->
+  <section id="gallery" class="section-dark">
+    <div class="container">
+      <div class="section-header text-center" data-aos="fade-up">
+        <p class="section-eyebrow">Visual Journal</p>
+        <h2 class="section-heading">Life at <em>BrewVerse</em></h2>
+      </div>
+      <div class="gallery-grid">
+        <div class="gallery-item gi-tall" data-aos="fade-up" data-aos-delay="0">
+          <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=700&q=80" alt="Espresso pour" loading="lazy" />
+          <div class="gallery-caption">The Art of the Pull</div>
+        </div>
+        <div class="gallery-item" data-aos="fade-up" data-aos-delay="60">
+          <img src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=500&q=80" alt="Coffee beans" loading="lazy" />
+          <div class="gallery-caption">Single-Origin Beans</div>
+        </div>
+        <div class="gallery-item" data-aos="fade-up" data-aos-delay="120">
+          <img src="https://images.unsplash.com/photo-1500353391678-d7b57979d6d2?w=500&q=80" alt="Latte art" loading="lazy" />
+          <div class="gallery-caption">Latte Artistry</div>
+        </div>
+        <div class="gallery-item gi-wide" data-aos="fade-up" data-aos-delay="80">
+          <img src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=900&q=80" alt="Cafe interior" loading="lazy" />
+          <div class="gallery-caption">Our Space</div>
+        </div>
+        <div class="gallery-item" data-aos="fade-up" data-aos-delay="140">
+          <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=500&q=80" alt="Reading with coffee" loading="lazy" />
+          <div class="gallery-caption">Coffee &amp; Contemplation</div>
+        </div>
+        <div class="gallery-item gi-tall" data-aos="fade-up" data-aos-delay="100">
+          <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&q=80" alt="Barista craft" loading="lazy" />
+          <div class="gallery-caption">The Barista's Touch</div>
+        </div>
+        <div class="gallery-item" data-aos="fade-up" data-aos-delay="160">
+          <img src="https://images.unsplash.com/photo-1521302080334-4bebac2763a6?w=500&q=80" alt="Coffee and notebook" loading="lazy" />
+          <div class="gallery-caption">Morning Ritual</div>
+        </div>
+        <div class="gallery-item" data-aos="fade-up" data-aos-delay="200">
+          <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500&q=80" alt="Flat white" loading="lazy" />
+          <div class="gallery-caption">The Flat White</div>
+        </div>
+        <div class="gallery-item gi-wide" data-aos="fade-up" data-aos-delay="180">
+          <img src="https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=900&q=80" alt="Dessert spread" loading="lazy" />
+          <div class="gallery-caption">Pastry &amp; Sweets</div>
+        </div>
+        <div class="gallery-item" data-aos="fade-up" data-aos-delay="220">
+          <img src="https://images.unsplash.com/photo-1504630083234-14187a9df0f5?w=500&q=80" alt="Cold brew" loading="lazy" />
+          <div class="gallery-caption">Cold Brew Station</div>
+        </div>
+        <div class="gallery-item" data-aos="fade-up" data-aos-delay="240">
+          <img src="https://images.unsplash.com/photo-1534040385115-33dcb3acba5b?w=500&q=80" alt="Friends at cafe" loading="lazy" />
+          <div class="gallery-caption">Good Company</div>
+        </div>
+        <div class="gallery-item" data-aos="fade-up" data-aos-delay="260">
+          <img src="https://images.unsplash.com/photo-1516594798947-e65505dbb29d?w=500&q=80" alt="Cafe counter" loading="lazy" />
+          <div class="gallery-caption">The Counter</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gold divider -->
+  <div class="gold-divider" aria-hidden="true"><div class="gd-line"></div><i class="fa-solid fa-quote-left gd-icon"></i><div class="gd-line"></div></div>
+
+  <!-- ====================================================
+       SECTION 6: CUSTOMER REVIEWS
+  ===================================================== -->
+  <section id="reviews" class="section-cream">
+    <div class="container">
+      <div class="section-header text-center" data-aos="fade-up">
+        <p class="section-eyebrow">Guest Voices</p>
+        <h2 class="section-heading">What Our Guests <em>Say</em></h2>
+      </div>
+      <div class="row g-4 mt-2">
+
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="0">
+          <div class="review-card">
+            <div class="review-quote"><i class="fa-solid fa-quote-left"></i></div>
+            <p>"The Rose Latte is unlike anything I've tasted. The balance of floral and espresso is just perfect. I've been coming every Saturday for the last year."</p>
+            <div class="review-footer">
+              <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=120&q=80" alt="Amelia Park" />
+              <div>
+                <strong>Amelia Park</strong>
+                <span>Food Writer, The Daily Grind</span>
+                <div class="star-row small">★★★★★</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="80">
+          <div class="review-card featured-review">
+            <div class="review-quote"><i class="fa-solid fa-quote-left"></i></div>
+            <p>"BrewVerse is my non-negotiable morning stop. The ambience is calm and the espresso is consistently outstanding. Their cold brew changed how I think about coffee."</p>
+            <div class="review-footer">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&q=80" alt="Marcus Bell" />
+              <div>
+                <strong>Marcus Bell</strong>
+                <span>Architect &amp; Coffee Enthusiast</span>
+                <div class="star-row small">★★★★★</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="160">
+          <div class="review-card">
+            <div class="review-quote"><i class="fa-solid fa-quote-left"></i></div>
+            <p>"The team here knows their craft. Our office orders from BrewVerse for every important meeting. The tiramisu is something we fight over every single time."</p>
+            <div class="review-footer">
+              <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=120&q=80" alt="Priya Nair" />
+              <div>
+                <strong>Priya Nair</strong>
+                <span>Product Lead, Finora</span>
+                <div class="star-row small">★★★★★</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="60">
+          <div class="review-card">
+            <div class="review-quote"><i class="fa-solid fa-quote-left"></i></div>
+            <p>"I've visited dozens of specialty cafes around the world, and BrewVerse holds its own with the best. The sourcing is transparent, the technique is flawless."</p>
+            <div class="review-footer">
+              <img src="https://images.unsplash.com/photo-1564564321837-a57b7070ac4f?w=120&q=80" alt="James Whitford" />
+              <div>
+                <strong>James Whitford</strong>
+                <span>Travel Blogger, Wanderground</span>
+                <div class="star-row small">★★★★★</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="140">
+          <div class="review-card">
+            <div class="review-quote"><i class="fa-solid fa-quote-left"></i></div>
+            <p>"Brought my parents here on their anniversary. The reservation process was seamless and the staff made the evening genuinely special. BrewVerse is class."</p>
+            <div class="review-footer">
+              <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=120&q=80" alt="Sofia Reyes" />
+              <div>
+                <strong>Sofia Reyes</strong>
+                <span>Regular Guest since 2019</span>
+                <div class="star-row small">★★★★★</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="220">
+          <div class="review-card">
+            <div class="review-quote"><i class="fa-solid fa-quote-left"></i></div>
+            <p>"As a barista myself I'm hyper-critical, but BrewVerse consistently exceeds my expectations. The extraction on their espresso is textbook. I come to study their technique."</p>
+            <div class="review-footer">
+              <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=120&q=80" alt="Daniel Cho" />
+              <div>
+                <strong>Daniel Cho</strong>
+                <span>Barista Champion, 2022</span>
+                <div class="star-row small">★★★★★</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Gold divider -->
+  <div class="gold-divider" aria-hidden="true"><div class="gd-line"></div><i class="fa-solid fa-calendar-check gd-icon"></i><div class="gd-line"></div></div>
+
+  <!-- ====================================================
+       SECTION 7: RESERVATION
+  ===================================================== -->
+  <section id="reservation" class="section-dark reservation-bg">
+    <div class="reservation-overlay"></div>
+    <div class="container position-relative">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="reservation-card" data-aos="zoom-in" data-aos-duration="700">
+            <div class="text-center mb-4">
+              <p class="section-eyebrow">Secure Your Seat</p>
+              <h2 class="section-heading">Reserve a <em>Table</em></h2>
+              <p class="section-sub">We're ready to make your visit exceptional. Fill in your details below.</p>
+            </div>
+            <div id="reservationForm">
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <label class="form-label">Full Name *</label>
+                  <input type="text" class="form-control brew-input" id="resName" placeholder="Jane Smith" required />
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label">Email Address *</label>
+                  <input type="email" class="form-control brew-input" id="resEmail" placeholder="jane@example.com" required />
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label">Phone Number *</label>
+                  <input type="tel" class="form-control brew-input" id="resPhone" placeholder="+1 555 000 0000" required />
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label">Number of Guests *</label>
+                  <select class="form-control brew-input" id="resGuests" required>
+                    <option value="">Select guests</option>
+                    <option>1 Guest</option>
+                    <option>2 Guests</option>
+                    <option>3 Guests</option>
+                    <option>4 Guests</option>
+                    <option>5 Guests</option>
+                    <option>6+ Guests (call us)</option>
+                  </select>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label">Date *</label>
+                  <input type="date" class="form-control brew-input" id="resDate" required />
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label">Time *</label>
+                  <select class="form-control brew-input" id="resTime" required>
+                    <option value="">Select time</option>
+                    <option>8:00 AM</option><option>9:00 AM</option><option>10:00 AM</option>
+                    <option>11:00 AM</option><option>12:00 PM</option><option>1:00 PM</option>
+                    <option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option>
+                    <option>5:00 PM</option><option>6:00 PM</option><option>7:00 PM</option>
+                    <option>8:00 PM</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Special Requests</label>
+                  <textarea class="form-control brew-input" id="resRequest" rows="3" placeholder="Dietary requirements, occasion details, seating preferences..."></textarea>
+                </div>
+                <div class="col-12 text-center mt-2">
+                  <button class="btn-gold ripple px-5" onclick="submitReservation()">
+                    <i class="fa-regular fa-calendar-check me-2"></i>Reserve My Table
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gold divider -->
+  <div class="gold-divider" aria-hidden="true"><div class="gd-line"></div><i class="fa-solid fa-users gd-icon"></i><div class="gd-line"></div></div>
+
+  <!-- ====================================================
+       SECTION 8: OUR TEAM
+  ===================================================== -->
+  <section id="team" class="section-cream">
+    <div class="container">
+      <div class="section-header text-center" data-aos="fade-up">
+        <p class="section-eyebrow">The People Behind the Cup</p>
+        <h2 class="section-heading">Meet Our <em>Team</em></h2>
+      </div>
+      <div class="row g-4 justify-content-center mt-2">
+
+        <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="0">
+          <div class="team-card">
+            <div class="team-img-wrap">
+              <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&q=80" alt="David Laurent — Owner" />
+              <div class="team-social">
+                <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+              </div>
+            </div>
+            <div class="team-body">
+              <h5>David Laurent</h5>
+              <span class="team-role">Founder &amp; Owner</span>
+              <p>Trained in Milan and sourcing since 2010, David built BrewVerse on the conviction that great coffee starts long before the café.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="80">
+          <div class="team-card">
+            <div class="team-img-wrap">
+              <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=400&q=80" alt="Chef Mia Torres" />
+              <div class="team-social">
+                <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+              </div>
+            </div>
+            <div class="team-body">
+              <h5>Mia Torres</h5>
+              <span class="team-role">Head Chef</span>
+              <p>Le Cordon Bleu graduate with a flair for merging European pastry traditions with bold local flavours. Creator of the famous Velvet Tiramisu.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="160">
+          <div class="team-card">
+            <div class="team-img-wrap">
+              <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400&q=80" alt="Barista Aiko Sato" />
+              <div class="team-social">
+                <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+              </div>
+            </div>
+            <div class="team-body">
+              <h5>Aiko Sato</h5>
+              <span class="team-role">Lead Barista</span>
+              <p>Two-time regional latte art champion. Aiko's precision and warmth make every cup a genuinely personal experience.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="240">
+          <div class="team-card">
+            <div class="team-img-wrap">
+              <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&q=80" alt="Manager Lucas Reid" />
+              <div class="team-social">
+                <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+              </div>
+            </div>
+            <div class="team-body">
+              <h5>Lucas Reid</h5>
+              <span class="team-role">Café Manager</span>
+              <p>A hospitality veteran who orchestrates the daily rhythm of BrewVerse with a quiet efficiency that makes everything look effortless.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Gold divider -->
+  <div class="gold-divider" aria-hidden="true"><div class="gd-line"></div><i class="fa-solid fa-circle-question gd-icon"></i><div class="gd-line"></div></div>
+
+  <!-- ====================================================
+       SECTION 9: FAQ
+  ===================================================== -->
+  <section id="faq" class="section-dark">
+    <div class="container">
+      <div class="section-header text-center" data-aos="fade-up">
+        <p class="section-eyebrow">Questions &amp; Answers</p>
+        <h2 class="section-heading">Frequently <em>Asked</em></h2>
+      </div>
+      <div class="row justify-content-center mt-4">
+        <div class="col-lg-8">
+          <div class="accordion brew-accordion" id="faqAccordion" data-aos="fade-up" data-aos-delay="100">
+
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                  What are your opening hours?
+                </button>
+              </h2>
+              <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">We're open Monday–Friday from 7:00 AM to 10:00 PM, and Saturday–Sunday from 8:00 AM to 11:00 PM. On public holidays we operate from 9:00 AM to 9:00 PM.</div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                  Do you offer dairy-free and vegan options?
+                </button>
+              </h2>
+              <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">Yes. We stock oat, almond, soy, and coconut milks at no extra charge. Our kitchen also prepares a rotating selection of fully vegan pastries and snacks — ask your barista for today's options.</div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                  Can I reserve a table for a private event?
+                </button>
+              </h2>
+              <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">Absolutely. We can accommodate private bookings for groups of up to 30 people, including corporate mornings, birthday brunches, and photo shoots. Contact us at least 5 days in advance via our reservation form or by calling us directly.</div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                  Do you sell your coffee beans to take home?
+                </button>
+              </h2>
+              <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">Yes — our house blend and single-origins are available in 200g and 500g bags at the counter. We roast weekly in small batches to guarantee peak freshness. We also ship nationwide through our online store.</div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                  Is there Wi-Fi? Are laptops welcome?
+                </button>
+              </h2>
+              <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">Complimentary high-speed Wi-Fi is available to all guests. We welcome laptop workers during off-peak hours (before 12 PM and after 3 PM). During busy periods we ask that large parties share a table to keep space for everyone.</div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                  How do you source your coffee?
+                </button>
+              </h2>
+              <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">We work directly with small-farm cooperatives in Ethiopia, Colombia, and Guatemala. Every farm we partner with meets our standards for fair pay, environmental stewardship, and quality. We visit our partners annually and publish full traceability reports on our website.</div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq7">
+                  Do you offer a loyalty programme?
+                </button>
+              </h2>
+              <div id="faq7" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">Yes. Our BrewPass loyalty card earns you one stamp per purchase. Collect 10 stamps and your next drink is on us. Digital cards are available via the BrewVerse app (iOS and Android).</div>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq8">
+                  Do you accept contactless and card payments?
+                </button>
+              </h2>
+              <div id="faq8" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">We accept all major credit and debit cards, Apple Pay, Google Pay, and cash. We are a preferred cashless establishment but will never turn away cash payment.</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gold divider -->
+  <div class="gold-divider" aria-hidden="true"><div class="gd-line"></div><i class="fa-solid fa-location-dot gd-icon"></i><div class="gd-line"></div></div>
+
+  <!-- ====================================================
+       SECTION 10: CONTACT
+  ===================================================== -->
+  <section id="contact" class="section-cream">
+    <div class="container">
+      <div class="section-header text-center" data-aos="fade-up">
+        <p class="section-eyebrow">Get In Touch</p>
+        <h2 class="section-heading">Find Us &amp; <em>Say Hello</em></h2>
+      </div>
+      <div class="row g-5 mt-2 align-items-start">
+        <div class="col-lg-5" data-aos="fade-right" data-aos-duration="700">
+          <div class="contact-detail">
+            <i class="fa-solid fa-location-dot"></i>
+            <div>
+              <h6>Address</h6>
+              <p>42 Goldfinch Lane, Midtown<br />New York, NY 10036</p>
+            </div>
+          </div>
+          <div class="contact-detail">
+            <i class="fa-solid fa-phone"></i>
+            <div>
+              <h6>Phone</h6>
+              <p>+1 (212) 555 9274</p>
+            </div>
+          </div>
+          <div class="contact-detail">
+            <i class="fa-solid fa-envelope"></i>
+            <div>
+              <h6>Email</h6>
+              <p>hello@brewverse.cafe</p>
+            </div>
+          </div>
+          <div class="contact-detail">
+            <i class="fa-regular fa-clock"></i>
+            <div>
+              <h6>Working Hours</h6>
+              <p>Mon–Fri: 7:00 AM – 10:00 PM<br />Sat–Sun: 8:00 AM – 11:00 PM</p>
+            </div>
+          </div>
+          <div class="social-row mt-4">
+            <a href="#" class="social-btn" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="social-btn" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" class="social-btn" aria-label="Twitter/X"><i class="fa-brands fa-x-twitter"></i></a>
+            <a href="#" class="social-btn" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+          </div>
+        </div>
+        <div class="col-lg-7" data-aos="fade-left" data-aos-duration="700">
+          <div class="map-wrap">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3022.2!2d-73.985!3d40.758!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDDCsDQ1JzI4LjgiTiA3M8KwNTknMDYuMCJX!5e0!3m2!1sen!2sus!4v1234567890"
+              width="100%" height="380" style="border:0;" allowfullscreen="" loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade" title="BrewVerse Cafe Location"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================
+       FOOTER
+  ===================================================== -->
+  <footer id="footer">
+    <div class="footer-top">
+      <div class="container">
+        <div class="row g-5">
+          <div class="col-lg-4 col-md-6">
+            <div class="footer-brand">
+              <i class="fa-solid fa-mug-hot"></i>
+              <span>BrewVerse</span>
+            </div>
+            <p class="footer-desc">Every cup is a small act of craft. We brew with intention, serve with warmth, and exist to make your day a little richer.</p>
+            <div class="social-row">
+              <a href="#" class="social-btn sm" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+              <a href="#" class="social-btn sm" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+              <a href="#" class="social-btn sm" aria-label="Twitter/X"><i class="fa-brands fa-x-twitter"></i></a>
+              <a href="#" class="social-btn sm" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+            </div>
+          </div>
+          <div class="col-lg-2 col-md-6 col-6">
+            <h6 class="footer-heading">Quick Links</h6>
+            <ul class="footer-links">
+              <li><a href="#about">About Us</a></li>
+              <li><a href="#menu">Menu</a></li>
+              <li><a href="#bestsellers">Best Sellers</a></li>
+              <li><a href="#gallery">Gallery</a></li>
+              <li><a href="#team">Our Team</a></li>
+              <li><a href="#faq">FAQ</a></li>
+              <li><a href="#contact">Contact</a></li>
+            </ul>
+          </div>
+          <div class="col-lg-2 col-md-6 col-6">
+            <h6 class="footer-heading">Our Menu</h6>
+            <ul class="footer-links">
+              <li><a href="#menu">Hot Coffee</a></li>
+              <li><a href="#menu">Cold Coffee</a></li>
+              <li><a href="#menu">Tea Selection</a></li>
+              <li><a href="#menu">Milkshakes</a></li>
+              <li><a href="#menu">Desserts</a></li>
+              <li><a href="#menu">Snacks</a></li>
+            </ul>
+          </div>
+          <div class="col-lg-4 col-md-6">
+            <h6 class="footer-heading">Newsletter</h6>
+            <p class="footer-desc">Get seasonal specials, event invites, and new arrivals — straight to your inbox.</p>
+            <div class="newsletter-form">
+              <input type="email" id="newsletterEmail" placeholder="Your email address" />
+              <button class="btn-gold ripple" onclick="subscribeNewsletter()">
+                <i class="fa-solid fa-paper-plane"></i>
+              </button>
+            </div>
+            <div class="footer-insta mt-4">
+              <h6 class="footer-heading">@brewversecafe</h6>
+              <div class="insta-grid">
+                <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=120&q=70" alt="Instagram post" loading="lazy" />
+                <img src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=120&q=70" alt="Instagram post" loading="lazy" />
+                <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=120&q=70" alt="Instagram post" loading="lazy" />
+                <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=120&q=70" alt="Instagram post" loading="lazy" />
+                <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=120&q=70" alt="Instagram post" loading="lazy" />
+                <img src="https://images.unsplash.com/photo-1516594798947-e65505dbb29d?w=120&q=70" alt="Instagram post" loading="lazy" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+        <p class="mb-0">© 2025 BrewVerse Cafe. All rights reserved.</p>
+        <p class="mb-0">Crafted with <i class="fa-solid fa-heart" style="color:var(--gold)"></i> and good espresso.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======= SCROLL TO TOP ======= -->
+  <button id="scrollTop" aria-label="Scroll to top" title="Back to top">
+    <i class="fa-solid fa-chevron-up"></i>
+  </button>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- AOS -->
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <!-- Custom JS -->
+  <script src="script.js"></script>
+</body>
+</html>
